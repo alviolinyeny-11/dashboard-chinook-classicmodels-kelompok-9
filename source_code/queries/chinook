@@ -1,0 +1,115 @@
+
+-- ============================================
+-- DATABASE: CHINOOK
+-- ANALISIS PENJUALAN DAN PREFERENSI MUSIK
+-- ============================================
+
+-- QUERY 1: Ringkasan Penjualan
+SELECT
+    SUM(Total) AS Total_Pendapatan,
+    COUNT(InvoiceId) AS Jumlah_Transaksi,
+    AVG(Total) AS Rata_Rata_Transaksi
+FROM invoice;
+
+
+-- QUERY 2: Pendapatan Berdasarkan Genre Musik
+SELECT
+    g.Name AS Genre,
+    SUM(il.UnitPrice * il.Quantity) AS Total_Pendapatan
+FROM invoiceline il
+JOIN track t ON il.TrackId = t.TrackId
+JOIN genre g ON t.GenreId = g.GenreId
+GROUP BY g.GenreId, g.Name
+ORDER BY Total_Pendapatan DESC;
+
+
+-- QUERY 3: Jumlah Lagu Terjual Berdasarkan Genre
+SELECT
+    g.Name AS Genre,
+    SUM(il.Quantity) AS Jumlah_Lagu_Terjual
+FROM invoiceline il
+JOIN track t ON il.TrackId = t.TrackId
+JOIN genre g ON t.GenreId = g.GenreId
+GROUP BY g.GenreId, g.Name
+ORDER BY Jumlah_Lagu_Terjual DESC;
+
+
+-- QUERY 4: Pendapatan Berdasarkan Negara
+SELECT
+    c.Country AS Negara,
+    SUM(i.Total) AS Total_Pendapatan
+FROM invoice i
+JOIN customer c ON i.CustomerId = c.CustomerId
+GROUP BY c.Country
+ORDER BY Total_Pendapatan DESC;
+
+
+-- QUERY 5: Top 10 Pelanggan Berdasarkan Total Pembelian
+SELECT
+    c.CustomerId,
+    CONCAT(c.FirstName, ' ', c.LastName) AS Nama_Pelanggan,
+    SUM(i.Total) AS Total_Pembelian
+FROM customer c
+JOIN invoice i ON c.CustomerId = i.CustomerId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+ORDER BY Total_Pembelian DESC
+LIMIT 10;
+
+
+-- QUERY 6: Tren Pendapatan Bulanan
+SELECT
+    DATE_FORMAT(InvoiceDate, '%Y-%m') AS Bulan,
+    SUM(Total) AS Total_Pendapatan
+FROM invoice
+GROUP BY DATE_FORMAT(InvoiceDate, '%Y-%m')
+ORDER BY Bulan;
+
+
+-- QUERY 7: Rata-Rata Nilai Transaksi Berdasarkan Negara
+SELECT
+    c.Country AS Negara,
+    COUNT(i.InvoiceId) AS Jumlah_Transaksi,
+    AVG(i.Total) AS Rata_Rata_Transaksi
+FROM customer c
+JOIN invoice i ON c.CustomerId = i.CustomerId
+GROUP BY c.Country
+ORDER BY Rata_Rata_Transaksi DESC;
+
+
+-- QUERY 8: Top 10 Album Berdasarkan Jumlah Lagu Terjual
+SELECT
+    a.Title AS Album,
+    ar.Name AS Artis,
+    SUM(il.Quantity) AS Jumlah_Lagu_Terjual
+FROM invoiceline il
+JOIN track t ON il.TrackId = t.TrackId
+JOIN album a ON t.AlbumId = a.AlbumId
+JOIN artist ar ON a.ArtistId = ar.ArtistId
+GROUP BY a.AlbumId, a.Title, ar.Name
+ORDER BY Jumlah_Lagu_Terjual DESC
+LIMIT 10;
+
+
+-- QUERY 9: Top 10 Artis Berdasarkan Pendapatan
+SELECT
+    ar.Name AS Artis,
+    SUM(il.UnitPrice * il.Quantity) AS Total_Pendapatan
+FROM invoiceline il
+JOIN track t ON il.TrackId = t.TrackId
+JOIN album a ON t.AlbumId = a.AlbumId
+JOIN artist ar ON a.ArtistId = ar.ArtistId
+GROUP BY ar.ArtistId, ar.Name
+ORDER BY Total_Pendapatan DESC
+LIMIT 10;
+
+
+-- QUERY 10: Pendapatan Berdasarkan Jenis Media
+SELECT
+    m.Name AS Jenis_Media,
+    SUM(il.UnitPrice * il.Quantity) AS Total_Pendapatan,
+    SUM(il.Quantity) AS Jumlah_Terjual
+FROM invoiceline il
+JOIN track t ON il.TrackId = t.TrackId
+JOIN mediatype m ON t.MediaTypeId = m.MediaTypeId
+GROUP BY m.MediaTypeId, m.Name
+ORDER BY Total_Pendapatan DESC;

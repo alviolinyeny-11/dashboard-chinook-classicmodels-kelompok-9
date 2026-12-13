@@ -1,0 +1,115 @@
+
+-- ============================================
+-- DATABASE: CLASSICMODELS
+-- ANALISIS KINERJA PENJUALAN DAN PRODUK
+-- ============================================
+
+-- QUERY 1: Ringkasan Penjualan
+SELECT
+    COUNT(DISTINCT o.orderNumber) AS Jumlah_Pesanan,
+    SUM(od.quantityOrdered * od.priceEach) AS Total_Penjualan,
+    SUM(od.quantityOrdered) AS Jumlah_Unit_Terjual
+FROM orders o
+JOIN orderdetails od ON o.orderNumber = od.orderNumber;
+
+
+-- QUERY 2: Total Penjualan Berdasarkan Product Line
+SELECT
+    p.productLine AS Lini_Produk,
+    SUM(od.quantityOrdered * od.priceEach) AS Total_Penjualan
+FROM products p
+JOIN orderdetails od ON p.productCode = od.productCode
+GROUP BY p.productLine
+ORDER BY Total_Penjualan DESC;
+
+
+-- QUERY 3: Jumlah Produk Terjual Berdasarkan Product Line
+SELECT
+    p.productLine AS Lini_Produk,
+    SUM(od.quantityOrdered) AS Jumlah_Unit_Terjual
+FROM products p
+JOIN orderdetails od ON p.productCode = od.productCode
+GROUP BY p.productLine
+ORDER BY Jumlah_Unit_Terjual DESC;
+
+
+-- QUERY 4: Total Penjualan Berdasarkan Negara Pelanggan
+SELECT
+    c.country AS Negara,
+    SUM(od.quantityOrdered * od.priceEach) AS Total_Penjualan
+FROM customers c
+JOIN orders o ON c.customerNumber = o.customerNumber
+JOIN orderdetails od ON o.orderNumber = od.orderNumber
+GROUP BY c.country
+ORDER BY Total_Penjualan DESC;
+
+
+-- QUERY 5: Top 10 Pelanggan Berdasarkan Total Pembelian
+SELECT
+    c.customerNumber AS Nomor_Pelanggan,
+    c.customerName AS Nama_Pelanggan,
+    c.country AS Negara,
+    SUM(od.quantityOrdered * od.priceEach) AS Total_Pembelian
+FROM customers c
+JOIN orders o ON c.customerNumber = o.customerNumber
+JOIN orderdetails od ON o.orderNumber = od.orderNumber
+GROUP BY c.customerNumber, c.customerName, c.country
+ORDER BY Total_Pembelian DESC
+LIMIT 10;
+
+
+-- QUERY 6: Tren Penjualan Bulanan
+SELECT
+    DATE_FORMAT(o.orderDate, '%Y-%m') AS Bulan,
+    SUM(od.quantityOrdered * od.priceEach) AS Total_Penjualan
+FROM orders o
+JOIN orderdetails od ON o.orderNumber = od.orderNumber
+GROUP BY DATE_FORMAT(o.orderDate, '%Y-%m')
+ORDER BY Bulan;
+
+
+-- QUERY 7: Top 10 Produk Berdasarkan Total Penjualan
+SELECT
+    p.productCode AS Kode_Produk,
+    p.productName AS Nama_Produk,
+    p.productLine AS Lini_Produk,
+    SUM(od.quantityOrdered * od.priceEach) AS Total_Penjualan
+FROM products p
+JOIN orderdetails od ON p.productCode = od.productCode
+GROUP BY p.productCode, p.productName, p.productLine
+ORDER BY Total_Penjualan DESC
+LIMIT 10;
+
+
+-- QUERY 8: Kinerja Penjualan Berdasarkan Karyawan
+SELECT
+    e.employeeNumber AS Nomor_Karyawan,
+    CONCAT(e.firstName, ' ', e.lastName) AS Nama_Karyawan,
+    COUNT(DISTINCT o.orderNumber) AS Jumlah_Pesanan,
+    SUM(od.quantityOrdered * od.priceEach) AS Total_Penjualan
+FROM employees e
+JOIN customers c ON e.employeeNumber = c.salesRepEmployeeNumber
+JOIN orders o ON c.customerNumber = o.customerNumber
+JOIN orderdetails od ON o.orderNumber = od.orderNumber
+GROUP BY e.employeeNumber, e.firstName, e.lastName
+ORDER BY Total_Penjualan DESC;
+
+
+-- QUERY 9: Jumlah Pesanan Berdasarkan Status
+SELECT
+    status AS Status_Pesanan,
+    COUNT(orderNumber) AS Jumlah_Pesanan
+FROM orders
+GROUP BY status
+ORDER BY Jumlah_Pesanan DESC;
+
+
+-- QUERY 10: Total Pembayaran Berdasarkan Negara Pelanggan
+SELECT
+    c.country AS Negara,
+    COUNT(pay.checkNumber) AS Jumlah_Pembayaran,
+    SUM(pay.amount) AS Total_Pembayaran
+FROM customers c
+JOIN payments pay ON c.customerNumber = pay.customerNumber
+GROUP BY c.country
+ORDER BY Total_Pembayaran DESC;
